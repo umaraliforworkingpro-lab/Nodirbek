@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-rgb: 99 102 241;
+  --accent-grad: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+select option {
+  @apply bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100;
+}
+
+body {
+  @apply bg-[#f2f4f8] text-zinc-950 antialiased selection:bg-indigo-600 selection:text-white dark:bg-[#09090b] dark:text-zinc-50 dark:selection:bg-indigo-500 dark:selection:text-white;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.45) transparent;
+}
+
+/* Crisp subtle dot grid background */
+.bg-modern-grid {
+  background-image: radial-gradient(rgb(15 23 42 / 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .bg-modern-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px);
+}
+
+/* Ambient top mesh glow — responds to user's chosen accent color */
+.ambient-glow {
+  background:
+    radial-gradient(680px circle at 18% -12%, rgb(var(--accent-rgb) / 0.15), transparent 62%),
+    radial-gradient(560px circle at 84% -12%, rgb(var(--accent-rgb) / 0.09), transparent 62%),
+    radial-gradient(480px circle at 50% 105%, rgb(16 185 129 / 0.06), transparent 60%);
+}
+.dark .ambient-glow {
+  background:
+    radial-gradient(700px circle at 20% -10%, rgb(var(--accent-rgb) / 0.2), transparent 65%),
+    radial-gradient(550px circle at 85% -15%, rgb(var(--accent-rgb) / 0.12), transparent 65%);
+}
+
+/* shadcn.io-inspired primitives */
+@utility ui-btn {
+  @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-45 dark:focus-visible:ring-zinc-300 dark:focus-visible:ring-offset-zinc-950 cursor-pointer active:scale-[0.98];
+}
+
+@utility ui-btn-primary {
+  @apply ui-btn bg-zinc-900 text-zinc-50 shadow-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 px-3.5 py-2;
+}
+
+@utility ui-btn-outline {
+  @apply ui-btn border border-zinc-300/90 bg-white text-zinc-800 shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:border-zinc-400/90 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:shadow-2xs dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80 px-3 py-1.5;
+}
+
+@utility ui-btn-ghost {
+  @apply ui-btn text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-50 px-2.5 py-1.5;
+}
+
+@utility ui-input {
+  @apply flex w-full rounded-lg border border-zinc-300/85 bg-white px-3 py-1.5 text-sm shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-all placeholder:text-zinc-400 focus-visible:border-indigo-500/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900/70 dark:shadow-2xs dark:placeholder:text-zinc-500 dark:focus-visible:border-zinc-600 dark:focus-visible:ring-zinc-100/10;
+}
+
+@utility ui-card {
+  @apply rounded-xl border border-zinc-200/95 bg-white text-zinc-950 shadow-[0_1px_2px_rgb(15_23_42/0.04),0_4px_14px_-4px_rgb(15_23_42/0.06)] ring-1 ring-zinc-950/[0.025] dark:border-zinc-800/90 dark:bg-zinc-900/65 dark:text-zinc-50 dark:shadow-xs dark:ring-0 dark:backdrop-blur-sm;
+}
+
+@utility ui-badge {
+  @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors;
+}
+
+kbd {
+  @apply inline-flex items-center rounded border border-zinc-300/90 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400;
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-check {
+  animation: check-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-sheet {
+  animation: sheet-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes confetti-float {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.7) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot));
+  }
+}
+
+.animate-confetti {
+  animation: confetti-float 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
