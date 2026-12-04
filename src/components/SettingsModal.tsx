@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { AccentId, UserPrefs } from '../types';
 import { ACCENTS, cn, plural, todayISO } from '../utils';
@@ -30,9 +30,15 @@ export function SettingsModal({
   onInstall,
 }: SettingsModalProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [pasteBoxOpen, setPasteBoxOpen] = useState(false);
+  const [pasteText, setPasteText] = useState('');
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPasteBoxOpen(false);
+      setPasteText('');
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -48,10 +54,44 @@ export function SettingsModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `moi-plan-backup-${todayISO()}.json`;
+    a.download = `my-planner-backup-${todayISO()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify('📤 Резервная копия сохранена в файл');
+  }
+
+  async function handleCopyBackup() {
+    const content = onExport();
+    try {
+      await navigator.clipboard.writeText(content);
+      onNotify('📋 Все данные скопированы! Откройте другой браузер и нажмите «Вставить».');
+    } catch {
+      onNotify('⚠️ Браузер не дал доступ к буферу — используйте «Экспорт JSON»');
+    }
+  }
+
+  async function handlePasteBackup() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text && onImport(text)) {
+        onNotify('✅ Данные успешно перенесены из буфера обмена!');
+        onClose();
+        return;
+      }
+    } catch {
+      /* fallback to manual textarea */
+    }
+    setPasteBoxOpen(true);
+  }
+
+  function handleApplyPastedText() {
+    if (!pasteText.trim()) return;
+    if (onImport(pasteText.trim())) {
+      onNotify('✅ Данные успешно восстановлены!');
+      onClose();
+    } else {
+      onNotify('⚠️ Неверный формат данных — скопируйте резервную копию заново');
+    }
   }
 
   function handleFileChange(file: File) {
@@ -73,11 +113,11 @@ export function SettingsModal({
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="animate-fade-up w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
-        <header className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
+      <div className="animate-fade-up max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-white px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex items-center gap-2">
             <span className="text-base">⚙️</span>
-            <h3 className="text-sm font-semibold">Настройки и резервная копия</h3>
+            <h3 className="text-sm font-semibold">Настройки My Planner</h3>
           </div>
           <button type="button" onClick={onClose} className="ui-btn-ghost h-8 w-8 p-0 text-sm" aria-label="Закрыть">
             ✖️
@@ -161,17 +201,27 @@ export function SettingsModal({
             </div>
           </div>
 
-          {/* Backup JSON */}
+          {/* Transfer & Backup */}
           <div className="border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
-            <label className="mb-2 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              💾 Резервная копия данных
+            <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              💾 Перенос между браузерами и резервная копия
             </label>
+            <p className="mb-2.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+              Задачи сохраняются отдельно для каждого адреса (localhost, Vercel, Render). Перенесите их в 2 клика через буфер или файл JSON:
+            </p>
+
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={handleExport} className="ui-btn-outline h-9 text-xs">
-                📤 Экспорт JSON
+              <button type="button" onClick={() => void handleCopyBackup()} className="ui-btn-primary h-9 px-2 text-xs">
+                📋 Скопировать всё
               </button>
-              <button type="button" onClick={() => fileRef.current?.click()} className="ui-btn-outline h-9 text-xs">
-                📥 Импорт JSON
+              <button type="button" onClick={() => void handlePasteBackup()} className="ui-btn-outline h-9 px-2 text-xs">
+                📥 Вставить данные
+              </button>
+              <button type="button" onClick={handleExport} className="ui-btn-outline h-9 px-2 text-xs">
+                📤 Скачать JSON
+              </button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="ui-btn-outline h-9 px-2 text-xs">
+                📂 Загрузить JSON
               </button>
               <input
                 ref={fileRef}
@@ -185,9 +235,30 @@ export function SettingsModal({
                 }}
               />
             </div>
-            <p className="mt-1.5 text-[11px] text-zinc-400">
-              Сохраняет все списки, планы, настройки и историю диаграммы в один файл.
-            </p>
+
+            {pasteBoxOpen && (
+              <div className="animate-fade-up mt-2.5 space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
+                <textarea
+                  rows={3}
+                  value={pasteText}
+                  onChange={(e) => setPasteText(e.target.value)}
+                  placeholder="Вставьте сюда скопированный JSON (Ctrl+V)…"
+                  className="ui-input text-xs"
+                />
+                <div className="flex justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPasteBoxOpen(false)}
+                    className="ui-btn-ghost h-7 px-2 text-xs"
+                  >
+                    Отмена
+                  </button>
+                  <button type="button" onClick={handleApplyPastedText} className="ui-btn-primary h-7 px-3 text-xs">
+                    Применить
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* PWA Install */}
@@ -197,7 +268,7 @@ export function SettingsModal({
                 <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">📲 Приложение (PWA)</p>
                 <p className="mt-0.5 text-[11px] text-zinc-400">
                   {canInstall
-                    ? 'Установите «Мой план» как отдельное приложение.'
+                    ? 'Установите «My Planner» как отдельное приложение.'
                     : 'Можно установить через значок установки в адресной строке браузера.'}
                 </p>
               </div>

@@ -86,7 +86,7 @@ export function Sidebar({
             ✅
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-bold tracking-tight">Мой план</div>
+            <div className="text-sm font-bold tracking-tight">My Planner</div>
             <div className="text-[10px] font-medium text-zinc-400">Личный планировщик</div>
           </div>
         </div>

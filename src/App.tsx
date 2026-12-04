@@ -349,7 +349,7 @@ export default function App() {
                 ☰
               </button>
               <div className="flex min-w-0 items-center gap-1.5 text-sm">
-                <span className="hidden text-zinc-400 sm:inline">Мой план</span>
+                <span className="hidden text-zinc-400 sm:inline">My Planner</span>
                 <span className="hidden text-zinc-300 dark:text-zinc-700 sm:inline">/</span>
                 <span className="text-base">{viewMeta.emoji}</span>
                 <span className="truncate font-semibold">{view === 'today' ? 'Сегодня' : viewMeta.title}</span>

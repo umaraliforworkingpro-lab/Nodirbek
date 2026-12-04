@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: moi-plan
+    name: MyPlanner
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: dist

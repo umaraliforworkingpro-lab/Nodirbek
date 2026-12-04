@@ -152,14 +152,14 @@ export function FocusPill({ tasks, onCompleteTask, onNotify }: FocusPillProps) {
   // Update browser tab title while running
   useEffect(() => {
     if (!running) {
-      document.title = 'Мой план — современный To-Do планировщик';
+      document.title = 'My Planner — современный To-Do планировщик';
       return;
     }
     const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
     const s = String(secondsLeft % 60).padStart(2, '0');
-    document.title = `${mode === 'focus' ? '🎯' : '☕'} ${m}:${s} · Мой план`;
+    document.title = `${mode === 'focus' ? '🎯' : '☕'} ${m}:${s} · My Planner`;
     return () => {
-      document.title = 'Мой план — современный To-Do планировщик';
+      document.title = 'My Planner — современный To-Do планировщик';
     };
   }, [running, secondsLeft, mode]);
 

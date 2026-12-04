@@ -1,6 +1,6 @@
 {
-  "name": "Мой план — современный To-Do планировщик",
-  "short_name": "Мой план",
+  "name": "My Planner — современный To-Do планировщик",
+  "short_name": "My Planner",
   "description": "Списки, доска, таймер фокуса и статистика прогресса",
   "start_url": "/",
   "scope": "/",
