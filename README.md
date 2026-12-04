@@ -1,5 +1,7 @@
 # ✅ My Planner — современный To-Do планировщик
 
+🌐 **Сайт:** https://myplanner.is-a.dev *(резервные зеркала: [Render](https://moi-plan.onrender.com) · [Vercel](https://nodirbek-three.vercel.app))*
+
 Минималистичный веб-планировщик в стиле **shadcn.io** с эмодзи-иконками, светлой и тёмной темой, диаграммами продуктивности, таймером фокуса и поддержкой PWA.
 
 ## Возможности
